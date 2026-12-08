@@ -198,7 +198,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get macMini => 'Mac Mini';
 
   @override
-  String get appName => 'App Making';
+  String get appName => 'Client Manager';
 
   @override
   String get incomeTable => 'Income';
@@ -622,7 +622,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phoneCopied => 'Phone number copied';
 
   @override
-  String get swipeHint => 'Swipe a card to edit or delete';
+  String get swipeHint =>
+      'Swipe left for calls, right to edit or delete. Tap the name for client details';
 
   @override
   String get loadClientsError => 'Couldn\'t load clients';
@@ -966,4 +967,112 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get glanceInProgress => 'In progress';
+
+  @override
+  String get viaWhatsapp => 'WhatsApp';
+
+  @override
+  String get sectionWhatsappAgent => 'WhatsApp agent';
+
+  @override
+  String get agentSettingsTitle => 'WhatsApp agent';
+
+  @override
+  String get agentSettingsSubtitle =>
+      'Calls, updates and reminders on WhatsApp';
+
+  @override
+  String get agentNotConnected =>
+      'The WhatsApp agent is not connected to this account yet.';
+
+  @override
+  String get agentLoadFailed => 'Could not load the agent settings.';
+
+  @override
+  String get retry => 'Try again';
+
+  @override
+  String get agentEnabled => 'Agent active';
+
+  @override
+  String get agentEnabledHint =>
+      'When off, the agent does not answer or send anything';
+
+  @override
+  String get agentOwnerPhone => 'My personal phone';
+
+  @override
+  String get agentOwnerPhoneHint =>
+      'Summaries and reminders are sent here, and from it you can ask the agent about calls';
+
+  @override
+  String get agentBusinessName => 'Business name';
+
+  @override
+  String get agentPaymentSection => 'Payment request';
+
+  @override
+  String get agentPaymentLink => 'Payment link';
+
+  @override
+  String get agentPaymentLinkHint =>
+      'Sent with the amount when a call is marked done (starts with https://)';
+
+  @override
+  String get agentPaymentLabel => 'Payment app';
+
+  @override
+  String get agentPaymentBit => 'Bit';
+
+  @override
+  String get agentPaymentPaybox => 'PayBox';
+
+  @override
+  String get agentRemindersSection => 'Reminders';
+
+  @override
+  String get agentSummaryHour => 'Morning summary time';
+
+  @override
+  String get agentStuckDays => 'Alert on a call open longer than';
+
+  @override
+  String agentDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agentSaved => 'Saved';
+
+  @override
+  String get agentSaveFailed => 'Could not save';
+
+  @override
+  String get agentInvalidPhone => 'Invalid phone number';
+
+  @override
+  String get agentInvalidLink => 'The link must start with https://';
+
+  @override
+  String get agentNotifyNewCalls => 'Message me on each new call';
+
+  @override
+  String get agentNotifyNewCallsHint =>
+      'Customer requests to call them back are always sent';
+
+  @override
+  String get agentInstructionsSection => 'Instructions for the agent';
+
+  @override
+  String get agentExtraInstructions => 'Extra instructions';
+
+  @override
+  String get agentExtraInstructionsHint =>
+      'For example: for a laptop repair, ask whether there is a warranty.';
 }

@@ -538,6 +538,7 @@ class _CallTile extends StatelessWidget {
                       else
                         StatusPill.warning(loc.statusPending,
                             icon: Icons.schedule_rounded),
+                      if (isFromWhatsapp(call)) WhatsappPill(loc.viaWhatsapp),
                     ],
                   ),
                 ],

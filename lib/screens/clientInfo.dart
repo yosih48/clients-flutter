@@ -59,6 +59,7 @@ class _ClientInfoState extends State<clientInfo> {
       address: data['address'],
       phone: data['phone'],
       completed: false,
+      source: data['source'] as String?,
     );
   }
 
@@ -170,6 +171,10 @@ class _ClientInfoState extends State<clientInfo> {
                   style: theme.textTheme.headlineLarge,
                   textAlign: TextAlign.center,
                 ),
+                if (user.source == 'whatsapp') ...[
+                  const SizedBox(height: 8),
+                  WhatsappPill(loc.viaWhatsapp),
+                ],
                 if (email.isNotEmpty) ...[
                   const SizedBox(height: 6),
                   Text(

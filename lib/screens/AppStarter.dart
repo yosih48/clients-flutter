@@ -34,7 +34,7 @@ class _AppStarterState extends State<AppStarter> {
           '/action': (context) => actions(),
         },
         debugShowCheckedModeBanner: false,
-        title: 'Clients',
+        onGenerateTitle: (context) => AppLocalizations.of(context)!.appName,
         localizationsDelegates: const [
           AppLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,

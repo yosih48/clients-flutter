@@ -1,5 +1,5 @@
 name: clientsf
-description: A new Flutter project.
+description: ניהול לקוחות וקריאות שירות
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -66,6 +66,7 @@ dependencies:
   share_plus: 10.1.4
   package_info_plus: 8.3.0
   google_fonts: ^6.3.2
+  cloud_functions: ^5.6.2
   # flutter_month_picker: ^0.0.2
  
 

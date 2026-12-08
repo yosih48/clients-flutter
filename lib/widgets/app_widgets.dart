@@ -1,5 +1,6 @@
 import 'package:clientsf/theme.dart';
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 /// Flat card with a hairline border. The base surface for every screen.
 class SoftCard extends StatelessWidget {
@@ -181,6 +182,35 @@ class StatusPill extends StatelessWidget {
       ),
     );
   }
+}
+
+/// WhatsApp brand green, darkened for contrast on light surfaces.
+const Color whatsappGreen = Color(0xFF1DA851);
+
+/// True for clients / calls the WhatsApp agent created.
+bool isFromWhatsapp(Map<String, dynamic>? data) => data?['source'] == 'whatsapp';
+
+/// Marks a call (or client) that came in through the WhatsApp agent.
+class WhatsappPill extends StatelessWidget {
+  final String label;
+  const WhatsappPill(this.label, {super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      StatusPill(label: label, color: whatsappGreen, icon: FontAwesomeIcons.whatsapp);
+}
+
+/// Small WhatsApp mark shown next to a name.
+class WhatsappMark extends StatelessWidget {
+  final String tooltip;
+  final double size;
+  const WhatsappMark({super.key, required this.tooltip, this.size = 15});
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+        message: tooltip,
+        child: Icon(FontAwesomeIcons.whatsapp, size: size, color: whatsappGreen),
+      );
 }
 
 /// Large page title used at the top of the main tabs: a small overline,

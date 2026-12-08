@@ -12,10 +12,12 @@ import 'componenets/alertDialog.dart';
 import 'componenets/launchers.dart';
 import 'objects/clients.dart';
 import 'screens/actions.dart';
+import 'screens/clientCalls.dart';
 import 'package:clientsf/l10n/app_localizations.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 
-const _swipeHintPrefKey = 'clientsSwipeHintDismissed';
+// v2: the gestures changed, so the hint shows once more.
+const _swipeHintPrefKey = 'clientsSwipeHintDismissed2';
 
 CollectionReference<Map<String, dynamic>> clientsCollection() =>
     FirebaseFirestore.instance
@@ -123,6 +125,35 @@ class _UserListViewState extends State<UserListView> {
     super.dispose();
   }
 
+  bool _backfillStarted = false;
+
+  /// One-time fill of `lastCallAt` for clients written before it existed.
+  /// New calls keep it current server-side (onCallCreatedAssignNumber); 0
+  /// marks a client without calls, so each client is filled at most once.
+  void _backfillLastCallAt(
+      List<QueryDocumentSnapshot<Map<String, dynamic>>> docs) {
+    if (_backfillStarted) return;
+    final missing =
+        docs.where((d) => !d.data().containsKey('lastCallAt')).toList();
+    if (missing.isEmpty) return;
+    _backfillStarted = true;
+    Future(() async {
+      for (final d in missing) {
+        try {
+          final latest = await d.reference
+              .collection('calls')
+              .orderBy('timestamp', descending: true)
+              .limit(1)
+              .get();
+          final t = latest.docs.isEmpty ? null : latest.docs.first['timestamp'];
+          await d.reference.update({'lastCallAt': t is num ? t.toInt() : 0});
+        } catch (e) {
+          debugPrint('lastCallAt backfill failed: $e');
+        }
+      }
+    });
+  }
+
   bool _matches(Todo user, String query) {
     if (query.isEmpty) return true;
     final q = query.toLowerCase();
@@ -157,7 +188,14 @@ class _UserListViewState extends State<UserListView> {
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
       stream: _clientsStream,
       builder: (context, snapshot) {
-        final users = (snapshot.data?.docs ?? []).map((doc) {
+        final docs = snapshot.data?.docs ?? [];
+        _backfillLastCallAt(docs);
+        // Newest call first; clients without calls last, by name.
+        final lastCall = <String, int>{
+          for (final d in docs)
+            d.id: (d.data()['lastCallAt'] as num?)?.toInt() ?? 0,
+        };
+        final users = docs.map((doc) {
           final data = doc.data();
           return Todo(
             id: doc.id,
@@ -166,12 +204,17 @@ class _UserListViewState extends State<UserListView> {
             address: data['address'],
             phone: data['phone'],
             completed: false,
+            source: data['source'] as String?,
           );
         }).toList()
-          ..sort((a, b) => (a.name ?? '')
-              .trim()
-              .toLowerCase()
-              .compareTo((b.name ?? '').trim().toLowerCase()));
+          ..sort((a, b) {
+            final byCall = lastCall[b.id]!.compareTo(lastCall[a.id]!);
+            if (byCall != 0) return byCall;
+            return (a.name ?? '')
+                .trim()
+                .toLowerCase()
+                .compareTo((b.name ?? '').trim().toLowerCase());
+          });
         final filtered = users.where((u) => _matches(u, searchQuery)).toList();
 
         Widget listBody;
@@ -417,9 +460,47 @@ class _ClientCard extends StatelessWidget {
     final address = (user.address ?? '').trim();
     final subtitle = [if (phone.isNotEmpty) phone, if (address.isNotEmpty) address];
 
-    return Slidable(
-      key: ValueKey(user.id),
-      endActionPane: ActionPane(
+    void openCalls() => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => CallsScreen(clientId: user)),
+        );
+    void openInfo() => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => clientInfo(user: user)),
+        );
+
+    // Swiping left opens the client's calls; the other way edits / deletes.
+    // In RTL the start pane is the one revealed by a left swipe.
+    final callsPane = ActionPane(
+      motion: const BehindMotion(),
+      extentRatio: 0.3,
+      dismissible: DismissiblePane(
+        dismissThreshold: 0.5,
+        closeOnCancel: true,
+        confirmDismiss: () async {
+          openCalls();
+          return false;
+        },
+        onDismissed: () {},
+      ),
+      children: [
+        const SizedBox(width: 8),
+        Expanded(
+          child: _SwipeAction(
+            icon: Icons.history_rounded,
+            label: loc.callHistory,
+            color: scheme.primary,
+            onTap: (ctx) {
+              Slidable.of(ctx)?.close();
+              openCalls();
+            },
+          ),
+        ),
+      ],
+    );
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+
+    final editPane = ActionPane(
         motion: const BehindMotion(),
         extentRatio: 0.42,
         children: [
@@ -448,13 +529,15 @@ class _ClientCard extends StatelessWidget {
             ),
           ),
         ],
-      ),
+      );
+
+    return Slidable(
+      key: ValueKey(user.id),
+      startActionPane: isRtl ? callsPane : editPane,
+      endActionPane: isRtl ? editPane : callsPane,
       child: SoftCard(
         padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 8, 12),
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => clientInfo(user: user)),
-        ),
+        onTap: openCalls,
         onLongPress: phone.isEmpty
             ? null
             : () async {
@@ -469,11 +552,29 @@ class _ClientCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    user.name ?? '',
-                    style: theme.textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w700),
-                    overflow: TextOverflow.ellipsis,
+                  Row(
+                    children: [
+                      // Only the name opens the client's details.
+                      Flexible(
+                        child: GestureDetector(
+                          onTap: openInfo,
+                          child: Text(
+                            user.name ?? '',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              decoration: TextDecoration.underline,
+                              decorationColor:
+                                  scheme.onSurface.withOpacity(0.35),
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
+                      if (user.source == 'whatsapp') ...[
+                        const SizedBox(width: 6),
+                        WhatsappMark(tooltip: loc.viaWhatsapp),
+                      ],
+                    ],
                   ),
                   if (subtitle.isNotEmpty) ...[
                     const SizedBox(height: 2),

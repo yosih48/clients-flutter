@@ -198,7 +198,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get macMini => 'Mac Mini';
 
   @override
-  String get appName => 'App Making';
+  String get appName => 'ניהול לקוחות';
 
   @override
   String get incomeTable => 'טבלת הכנסות';
@@ -618,7 +618,8 @@ class AppLocalizationsHe extends AppLocalizations {
   String get phoneCopied => 'מספר הטלפון הועתק';
 
   @override
-  String get swipeHint => 'החליקו כרטיס כדי לערוך או למחוק';
+  String get swipeHint =>
+      'החליקו שמאלה לקריאות, ימינה לעריכה או מחיקה. לחיצה על השם פותחת את פרטי הלקוח';
 
   @override
   String get loadClientsError => 'לא ניתן לטעון את הלקוחות';
@@ -970,4 +971,109 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get glanceInProgress => 'בעבודה';
+
+  @override
+  String get viaWhatsapp => 'וואטסאפ';
+
+  @override
+  String get sectionWhatsappAgent => 'סוכן וואטסאפ';
+
+  @override
+  String get agentSettingsTitle => 'סוכן וואטסאפ';
+
+  @override
+  String get agentSettingsSubtitle => 'קריאות, עדכונים ותזכורות בוואטסאפ';
+
+  @override
+  String get agentNotConnected => 'סוכן הוואטסאפ עוד לא מחובר לחשבון הזה.';
+
+  @override
+  String get agentLoadFailed => 'לא הצלחנו לטעון את הגדרות הסוכן.';
+
+  @override
+  String get retry => 'נסה שוב';
+
+  @override
+  String get agentEnabled => 'הסוכן פעיל';
+
+  @override
+  String get agentEnabledHint => 'כשהוא כבוי, הסוכן לא עונה ולא שולח כלום';
+
+  @override
+  String get agentOwnerPhone => 'הטלפון האישי שלי';
+
+  @override
+  String get agentOwnerPhoneHint =>
+      'לכאן נשלחים סיכומים ותזכורות, וממנו אפשר לשאול את הסוכן על קריאות';
+
+  @override
+  String get agentBusinessName => 'שם העסק';
+
+  @override
+  String get agentPaymentSection => 'דרישת תשלום';
+
+  @override
+  String get agentPaymentLink => 'קישור לתשלום';
+
+  @override
+  String get agentPaymentLinkHint =>
+      'נשלח עם הסכום כשקריאה מסומנת ״בוצע״ (מתחיל ב־https://)';
+
+  @override
+  String get agentPaymentLabel => 'אפליקציית תשלום';
+
+  @override
+  String get agentPaymentBit => 'ביט';
+
+  @override
+  String get agentPaymentPaybox => 'פייבוקס';
+
+  @override
+  String get agentRemindersSection => 'תזכורות';
+
+  @override
+  String get agentSummaryHour => 'שעת סיכום הבוקר';
+
+  @override
+  String get agentStuckDays => 'התראה על קריאה פתוחה יותר מ־';
+
+  @override
+  String agentDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ימים',
+      one: 'יום אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agentSaved => 'נשמר';
+
+  @override
+  String get agentSaveFailed => 'השמירה נכשלה';
+
+  @override
+  String get agentInvalidPhone => 'מספר טלפון לא תקין';
+
+  @override
+  String get agentInvalidLink => 'הקישור צריך להתחיל ב־https://';
+
+  @override
+  String get agentNotifyNewCalls => 'שלח לי הודעה על כל קריאה חדשה';
+
+  @override
+  String get agentNotifyNewCallsHint =>
+      'בקשות של לקוחות שתחזור אליהם נשלחות תמיד';
+
+  @override
+  String get agentInstructionsSection => 'הנחיות לסוכן';
+
+  @override
+  String get agentExtraInstructions => 'הנחיות נוספות';
+
+  @override
+  String get agentExtraInstructionsHint =>
+      'למשל: בתיקון מחשב נייד, שאל אם יש אחריות.';
 }

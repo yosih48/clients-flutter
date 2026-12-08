@@ -431,10 +431,19 @@ class _TodoTile extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  if ((type ?? '').isNotEmpty) ...[
+                  if ((type ?? '').isNotEmpty || isFromWhatsapp(data)) ...[
                     const SizedBox(height: 8),
-                    StatusPill.info(serviceTypeLabel(loc, type),
-                        icon: serviceTypeIcon(type)),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        if ((type ?? '').isNotEmpty)
+                          StatusPill.info(serviceTypeLabel(loc, type),
+                              icon: serviceTypeIcon(type)),
+                        if (isFromWhatsapp(data))
+                          WhatsappPill(loc.viaWhatsapp),
+                      ],
+                    ),
                   ],
                 ],
               ),

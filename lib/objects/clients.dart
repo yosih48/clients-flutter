@@ -8,7 +8,8 @@ class Todo {
     required this.email,
     required this.address,
     required this.phone,
-    this.userList
+    this.userList,
+    this.source,
     // this.phone
   });
     final String id;
@@ -17,6 +18,8 @@ class Todo {
   String? address;
   String? phone;
   bool completed;
+  /// 'whatsapp' when the WhatsApp agent registered this client.
+  String? source;
       List<Calls>?userList;
   // int? phone;
 

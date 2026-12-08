@@ -1,0 +1,20 @@
+{
+  "name": "functions",
+  "description": "WhatsApp (WAHA) service-call agent",
+  "private": true,
+  "main": "index.js",
+  "engines": {
+    "node": "24"
+  },
+  "scripts": {
+    "test:unit": "node --test \"test/unit/*.test.js\"",
+    "test:emu": "cd .. && firebase emulators:exec --only firestore --project demo-agent-test \"node --test functions/test/emu/*.test.js\"",
+    "deploy": "firebase deploy --only functions",
+    "logs": "firebase functions:log"
+  },
+  "dependencies": {
+    "@google/genai": "^3.6.1",
+    "firebase-admin": "^12.1.0",
+    "firebase-functions": "^5.0.0"
+  }
+}

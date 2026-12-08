@@ -479,7 +479,7 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In en, this message translates to:
-  /// **'App Making'**
+  /// **'Client Manager'**
   String get appName;
 
   /// No description provided for @incomeTable.
@@ -1283,7 +1283,7 @@ abstract class AppLocalizations {
   /// No description provided for @swipeHint.
   ///
   /// In en, this message translates to:
-  /// **'Swipe a card to edit or delete'**
+  /// **'Swipe left for calls, right to edit or delete. Tap the name for client details'**
   String get swipeHint;
 
   /// No description provided for @loadClientsError.
@@ -1819,6 +1819,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'In progress'**
   String get glanceInProgress;
+
+  /// No description provided for @viaWhatsapp.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp'**
+  String get viaWhatsapp;
+
+  /// No description provided for @sectionWhatsappAgent.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp agent'**
+  String get sectionWhatsappAgent;
+
+  /// No description provided for @agentSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp agent'**
+  String get agentSettingsTitle;
+
+  /// No description provided for @agentSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls, updates and reminders on WhatsApp'**
+  String get agentSettingsSubtitle;
+
+  /// No description provided for @agentNotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'The WhatsApp agent is not connected to this account yet.'**
+  String get agentNotConnected;
+
+  /// No description provided for @agentLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the agent settings.'**
+  String get agentLoadFailed;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get retry;
+
+  /// No description provided for @agentEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent active'**
+  String get agentEnabled;
+
+  /// No description provided for @agentEnabledHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When off, the agent does not answer or send anything'**
+  String get agentEnabledHint;
+
+  /// No description provided for @agentOwnerPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'My personal phone'**
+  String get agentOwnerPhone;
+
+  /// No description provided for @agentOwnerPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Summaries and reminders are sent here, and from it you can ask the agent about calls'**
+  String get agentOwnerPhoneHint;
+
+  /// No description provided for @agentBusinessName.
+  ///
+  /// In en, this message translates to:
+  /// **'Business name'**
+  String get agentBusinessName;
+
+  /// No description provided for @agentPaymentSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment request'**
+  String get agentPaymentSection;
+
+  /// No description provided for @agentPaymentLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment link'**
+  String get agentPaymentLink;
+
+  /// No description provided for @agentPaymentLinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent with the amount when a call is marked done (starts with https://)'**
+  String get agentPaymentLinkHint;
+
+  /// No description provided for @agentPaymentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment app'**
+  String get agentPaymentLabel;
+
+  /// No description provided for @agentPaymentBit.
+  ///
+  /// In en, this message translates to:
+  /// **'Bit'**
+  String get agentPaymentBit;
+
+  /// No description provided for @agentPaymentPaybox.
+  ///
+  /// In en, this message translates to:
+  /// **'PayBox'**
+  String get agentPaymentPaybox;
+
+  /// No description provided for @agentRemindersSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get agentRemindersSection;
+
+  /// No description provided for @agentSummaryHour.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning summary time'**
+  String get agentSummaryHour;
+
+  /// No description provided for @agentStuckDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert on a call open longer than'**
+  String get agentStuckDays;
+
+  /// No description provided for @agentDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String agentDays(int count);
+
+  /// No description provided for @agentSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get agentSaved;
+
+  /// No description provided for @agentSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save'**
+  String get agentSaveFailed;
+
+  /// No description provided for @agentInvalidPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid phone number'**
+  String get agentInvalidPhone;
+
+  /// No description provided for @agentInvalidLink.
+  ///
+  /// In en, this message translates to:
+  /// **'The link must start with https://'**
+  String get agentInvalidLink;
+
+  /// No description provided for @agentNotifyNewCalls.
+  ///
+  /// In en, this message translates to:
+  /// **'Message me on each new call'**
+  String get agentNotifyNewCalls;
+
+  /// No description provided for @agentNotifyNewCallsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer requests to call them back are always sent'**
+  String get agentNotifyNewCallsHint;
+
+  /// No description provided for @agentInstructionsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions for the agent'**
+  String get agentInstructionsSection;
+
+  /// No description provided for @agentExtraInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra instructions'**
+  String get agentExtraInstructions;
+
+  /// No description provided for @agentExtraInstructionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: for a laptop repair, ask whether there is a warranty.'**
+  String get agentExtraInstructionsHint;
 }
 
 class _AppLocalizationsDelegate

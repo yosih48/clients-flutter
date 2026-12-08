@@ -4,7 +4,10 @@ import 'package:clientsf/widgets/app_widgets.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+
+import 'agentSettings.dart';
 
 import '../componenets/alertDialog.dart';
 import '../componenets/app_prefs.dart';
@@ -195,6 +198,45 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
             const SizedBox(height: 24),
 
+            // ── WhatsApp agent
+            _SectionTitle(loc.sectionWhatsappAgent),
+            SoftCard(
+              padding: EdgeInsets.zero,
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const AgentSettingsPage()),
+              ),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                child: Row(
+                  children: [
+                    const _IconBadge(
+                        icon: FontAwesomeIcons.whatsapp, color: whatsappGreen),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(loc.agentSettingsTitle,
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w600, fontSize: 15)),
+                          Text(loc.agentSettingsSubtitle,
+                              style: TextStyle(
+                                  color: scheme.onSurfaceVariant,
+                                  fontSize: 12.5)),
+                        ],
+                      ),
+                    ),
+                    // chevron_right mirrors itself in RTL.
+                    Icon(Icons.chevron_right_rounded,
+                        color: scheme.onSurfaceVariant, size: 22),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+
             // ── Appearance
             _SectionTitle(loc.sectionAppearance),
             SoftCard(
@@ -356,20 +398,21 @@ class _SettingsPageState extends State<SettingsPage> {
 
 class _IconBadge extends StatelessWidget {
   final IconData icon;
-  const _IconBadge({required this.icon});
+  final Color? color;
+  const _IconBadge({required this.icon, this.color});
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final c = color ?? Theme.of(context).colorScheme.primary;
     return Container(
       width: 40,
       height: 40,
       decoration: BoxDecoration(
-        color: scheme.primary.withOpacity(0.12),
+        color: c.withOpacity(0.12),
         borderRadius: BorderRadius.circular(12),
       ),
       alignment: Alignment.center,
-      child: Icon(icon, color: scheme.primary, size: 20),
+      child: Icon(icon, color: c, size: 20),
     );
   }
 }
