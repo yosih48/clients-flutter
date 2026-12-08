@@ -202,3 +202,31 @@ test('model failure: fallback reply and owner told', async () => {
   assert.ok(sender.sent.some((s) => s.text === MESSAGES.FALLBACK));
   assert.ok(sender.sent.some((s) => s.to === OWNER && /לא הצליח לענות/.test(s.text)));
 });
+
+test('a message that lands while a reply is being written is answered next, not lost', async () => {
+  const base = scriptedLlm([{ text: 'מה צריך?' }, { text: 'אפשר, אפתח קריאה להחלפת מסך.' }]);
+  let injected = false;
+  const llm = {
+    seen: base.seen,
+    async generate(input, opts) {
+      // The second message arrives during the first model call (stored after the history was read).
+      if (!injected) {
+        injected = true;
+        const q = await processInboundDoc(inbound(KNOWN, 'אני צריך החלפת מסך במחשב נייד'), deps(base));
+        assert.equal(q.outcome, 'queued');
+      }
+      return base.generate(input, opts);
+    },
+  };
+  const r = await processInboundDoc(inbound(KNOWN, 'אתה יכול ?'), deps(llm));
+  assert.equal(r.outcome, 'replied');
+  assert.equal(llm.seen.length, 2);
+  // The follow-up turn ends with the waiting customer message, after the first reply.
+  const last = llm.seen[1].contents.at(-1);
+  assert.equal(last.role, 'user');
+  assert.equal(last.parts[0].text, 'אני צריך החלפת מסך במחשב נייד');
+  assert.equal(llm.seen[1].contents.at(-2).role, 'model');
+  const replies = sender.sent.filter((s) => s.to === `${KNOWN}@c.us`).map((s) => s.text);
+  assert.deepEqual(replies, ['מה צריך?', 'אפשר, אפתח קריאה להחלפת מסך.']);
+  assert.ok(!replies.includes(MESSAGES.FALLBACK));
+});

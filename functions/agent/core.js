@@ -18,9 +18,14 @@ const sanitizeCustomerText = (t) => String(t || '').replace(SYSTEM_PREFIX_RE, ''
  * messages are sent as user text with a prefix.
  */
 function buildContents(messages) {
+  // Messages that came in while an earlier reply was being written are stored
+  // before that reply; they are still unanswered, so they go last (the model
+  // must answer them, and a history that ends with its own turn is rejected).
+  const isUnanswered = (m) => m.role === 'customer' && m.handled === false;
+  const ordered = [...messages.filter((m) => !isUnanswered(m)), ...messages.filter(isUnanswered)];
   const contents = [];
   let lastGroup = null;
-  for (const m of messages) {
+  for (const m of ordered) {
     if (m.role !== 'tool') lastGroup = null;
     if (m.role === 'customer') {
       contents.push({ role: 'user', parts: [{ text: sanitizeCustomerText(m.text) || '.' }] });
@@ -82,24 +87,27 @@ async function fallback(ctx, deps, nowFn) {
  * already stored. Tool calls run strictly one at a time.
  * ctx = {db, uid, config, role, clientId, conversationId, phone, contactName}
  * deps = {llm, notifyOwner, sender, now?, timeoutMs?}
- * Returns {reply, usage, rounds, fellBack}. The reply is stored, not sent.
+ * Returns {reply, usage, rounds, fellBack, seen}. The reply is stored, not sent.
  */
 async function runAgentTurn(turnCtx, deps) {
   const nowFn = deps.now || (() => new Date());
   const ctx = { ...turnCtx, now: nowFn() };
   const usage = { inputTokens: 0, outputTokens: 0 };
   let rounds = 0;
+  // Unanswered customer messages this turn saw (the caller marks them handled).
+  let seen = [];
   const started = Date.now();
   const budget = deps.timeoutMs ?? LIMITS.MODEL_TIMEOUT_MS;
 
   const failed = async () => {
     await fallback(ctx, deps, nowFn);
     console.log('agent turn', { conversationId: ctx.conversationId, rounds, fellBack: true, ...usage });
-    return { reply: MESSAGES.FALLBACK, usage, rounds, fellBack: true };
+    return { reply: MESSAGES.FALLBACK, usage, rounds, fellBack: true, seen };
   };
 
   try {
     const history = await repo.listMessages(ctx.db, ctx.conversationId, LIMITS.HISTORY_WINDOW);
+    seen = history.filter((m) => m.role === 'customer' && m.handled === false).map((m) => m.id);
     const isFirstTurn = !history.some((m) => m.role === 'agent');
     const contents = buildContents(history);
     const toolDeps = { notifyOwner: deps.notifyOwner, sender: deps.sender };
@@ -129,7 +137,7 @@ async function runAgentTurn(turnCtx, deps) {
         if (!text) return await failed();
         await repo.appendMessage(ctx.db, ctx.conversationId, { role: 'agent', text, now: nowFn() });
         console.log('agent turn', { conversationId: ctx.conversationId, rounds, fellBack: false, ...usage });
-        return { reply: text, usage, rounds, fellBack: false };
+        return { reply: text, usage, rounds, fellBack: false, seen };
       }
       if (rounds > LIMITS.MAX_TOOL_ROUNDS) return await failed();
 

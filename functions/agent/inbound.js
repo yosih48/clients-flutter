@@ -101,7 +101,9 @@ async function runLoop(deps, ctx, holder, startedMs) {
           { llm: deps.llm, notifyOwner: deps.notifyOwner, sender: deps.sender, now: deps.now },
         );
         // Mark handled before transmitting so a slow send cannot cause a re-run.
-        await repo.markHandled(db, conversationId, pending.map((m) => m.id));
+        // Also the ones that arrived after `pending` was read but that the turn answered.
+        const answered = new Set([...pending.map((m) => m.id), ...(turn.seen || [])]);
+        await repo.markHandled(db, conversationId, [...answered]);
         await safeSend(deps, conversationId, ctx.chatId || ctx.phone, turn.reply, { humanize: true });
         replied = true;
       }
