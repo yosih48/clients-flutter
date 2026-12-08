@@ -98,7 +98,7 @@ async function runLoop(deps, ctx, holder, startedMs) {
       if (pending.length > 0) {
         const turn = await runAgentTurn(
           { ...ctx },
-          { llm: deps.llm, notifyOwner: deps.notifyOwner, sender: deps.sender, now: deps.now },
+          { llm: deps.llm, notifyOwner: deps.notifyOwner, sender: deps.sender, push: deps.push, now: deps.now },
         );
         // Mark handled before transmitting so a slow send cannot cause a re-run.
         // Also the ones that arrived after `pending` was read but that the turn answered.

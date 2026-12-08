@@ -2,6 +2,7 @@
 
 const { Timestamp } = require('firebase-admin/firestore');
 const repo = require('./repo');
+const push = require('./push');
 const analytics = require('./analytics');
 const { LIMITS, SERVICE_TYPES, DEFAULT_SERVICE_TYPE } = require('./constants');
 const { israelDayStartMs } = require('./hours');
@@ -135,6 +136,8 @@ async function registerClient(args, ctx) {
   return { ok: true, registered: existing.length === 0 };
 }
 
+const oneLineName = (client) => String((client && client.name) || 'לקוח').replace(/\s+/g, ' ').trim().slice(0, 40);
+
 async function createServiceCall(args, ctx, deps) {
   if (!isPlainObject(args)) return invalid('הפרטים חסרים.');
   const details = cleanText(args.details, 500);
@@ -164,6 +167,12 @@ async function createServiceCall(args, ctx, deps) {
   if (ctx.config.notifyNewCalls !== false) {
     await ownerNotify(ctx, deps, `קריאה חדשה מוואטסאפ #${callNumber}\n${who(ctx, client)}\n${short(fullDetails, 200)}`);
   }
+  // Push to the owner's app: only calls opened from WhatsApp come through here.
+  await (deps.push || push.sendPush)(ctx.db, ctx.uid, {
+    title: `קריאה חדשה מוואטסאפ #${callNumber}`,
+    body: `${oneLineName(client)}: ${short(details, 120)}`,
+    data: { type: 'new_call', clientId: ctx.clientId, callId: id },
+  });
   return { ok: true, callNumber };
 }
 

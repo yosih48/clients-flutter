@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:clientsf/theme.dart';
 import 'package:clientsf/widgets/app_widgets.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -7,6 +9,7 @@ import 'package:clientsf/l10n/app_localizations.dart';
 
 import '../Feature/Login Screen/Login_Screen.dart';
 import '../componenets/app_prefs.dart';
+import '../componenets/push_service.dart';
 import '../main.dart';
 import 'actions.dart';
 
@@ -24,12 +27,29 @@ class _AppStarterState extends State<AppStarter> {
   // Kept across rebuilds (theme/language changes) so the auth gate doesn't
   // re-subscribe and flash the loading screen.
   final Stream<User?> _authStream = FirebaseAuth.instance.authStateChanges();
+  StreamSubscription<User?>? _pushSub;
+
+  @override
+  void initState() {
+    super.initState();
+    // Push notifications (new WhatsApp calls) follow the signed-in owner.
+    _pushSub = FirebaseAuth.instance.authStateChanges().listen((user) {
+      if (user != null) PushService.start();
+    });
+  }
+
+  @override
+  void dispose() {
+    _pushSub?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: Listenable.merge([AppPrefs.themeMode, AppPrefs.locale]),
       builder: (context, _) => MaterialApp(
+        navigatorKey: PushService.navigatorKey,
         routes: {
           '/action': (context) => actions(),
         },

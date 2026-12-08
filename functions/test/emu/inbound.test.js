@@ -14,7 +14,7 @@ const KNOWN = '972501234567';
 const NEW_PHONE = '972509999999';
 const T0 = new Date('2026-12-08T08:00:00Z');
 
-let db, sender, seq;
+let db, sender, seq, pushes;
 before(() => {
   db = getDb();
 });
@@ -23,13 +23,15 @@ beforeEach(async () => {
   await cleanup(db, UID, SESSION);
   sender = makeSender();
   seq = 0;
+  pushes = [];
   await db.collection('wahaSessions').doc(SESSION).set({ uid: UID, ownerPhones: ['052-1111111'], businessName: 'יוסי מחשבים', paymentLink: 'https://pay.example/me' });
   await db.collection('users').doc(UID).collection('user_data').doc('c1').set({ name: 'דני כהן', phone: '050-1234567', email: '', address: '' });
 });
 
 const clients = () => db.collection('users').doc(UID).collection('user_data');
 function deps(llm) {
-  return { db, llm, sender, notifyOwner, now: () => T0, sleep: async () => {} };
+  const push = async (_db, uid, msg) => { pushes.push({ uid, ...msg }); return 1; };
+  return { db, llm, sender, notifyOwner, push, now: () => T0, sleep: async () => {} };
 }
 function inbound(phone, text, extra = {}) {
   seq += 1;
@@ -58,6 +60,12 @@ test('known client opens a call: written in the app shape, owner notified, reply
   assert.equal(typeof c.timestamp, 'number');
   assert.equal(c.source, 'whatsapp');
   assert.equal(c.callNumber, 101);
+  // The owner's app gets a push for a call opened from WhatsApp.
+  assert.equal(pushes.length, 1);
+  assert.equal(pushes[0].uid, UID);
+  assert.equal(pushes[0].title, 'קריאה חדשה מוואטסאפ #101');
+  assert.equal(pushes[0].body, 'דני כהן: המחשב לא נדלק');
+  assert.deepEqual(pushes[0].data, { type: 'new_call', clientId: 'c1', callId: calls[0].id });
   // The tool result the model sees carries the number, never the doc id.
   assert.deepEqual(llm.seen[1].contents.at(-1).parts[0].functionResponse.response, { ok: true, callNumber: 101 });
   assert.ok(sender.sent.some((s) => s.to === OWNER && /#101/.test(s.text)));
@@ -160,6 +168,8 @@ test('installation call stores model and license choices; owner ping can be swit
   assert.equal(c.windowsLicense, true);
   assert.equal(c.officeLicense, false);
   assert.ok(!sender.sent.some((s) => s.to === OWNER));
+  // The WhatsApp ping is off, the app push still comes.
+  assert.equal(pushes.length, 1);
   // The prompt carries the installation questions.
   assert.match(llm.seen[0].systemInstruction, /רישיון Windows מקורי/);
 });

@@ -110,7 +110,7 @@ async function runAgentTurn(turnCtx, deps) {
     seen = history.filter((m) => m.role === 'customer' && m.handled === false).map((m) => m.id);
     const isFirstTurn = !history.some((m) => m.role === 'agent');
     const contents = buildContents(history);
-    const toolDeps = { notifyOwner: deps.notifyOwner, sender: deps.sender };
+    const toolDeps = { notifyOwner: deps.notifyOwner, sender: deps.sender, push: deps.push };
 
     for (;;) {
       rounds += 1;

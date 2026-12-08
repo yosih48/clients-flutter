@@ -25,6 +25,7 @@ const { processInbound } = require('./agent/inbound');
 const { onCallCreatedAssignNumber, onCallUpdatedNotifyClient, onClientWrittenNormalizePhone } = require('./agent/triggers');
 const { agentReminders } = require('./agent/reminders');
 const { getAgentSettings, updateAgentSettings } = require('./agent/callables');
+const { registerPushToken, unregisterPushToken } = require('./agent/push');
 
 exports.wahaWebhook = wahaWebhook;
 exports.processInbound = processInbound;
@@ -34,3 +35,5 @@ exports.onClientWrittenNormalizePhone = onClientWrittenNormalizePhone;
 exports.agentReminders = agentReminders;
 exports.getAgentSettings = getAgentSettings;
 exports.updateAgentSettings = updateAgentSettings;
+exports.registerPushToken = registerPushToken;
+exports.unregisterPushToken = unregisterPushToken;
