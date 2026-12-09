@@ -348,6 +348,9 @@ class AmountCard extends StatelessWidget {
   final Widget? badge;
   final Widget? trailing;
 
+  /// Smaller padding and figure, for screens that should fit without scrolling.
+  final bool dense;
+
   const AmountCard({
     super.key,
     required this.label,
@@ -357,6 +360,7 @@ class AmountCard extends StatelessWidget {
     this.caption,
     this.badge,
     this.trailing,
+    this.dense = false,
   });
 
   @override
@@ -366,7 +370,7 @@ class AmountCard extends StatelessWidget {
     final strong = isDark ? Color.lerp(color, Colors.white, 0.35)! : color;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(dense ? 14 : 20),
       decoration: BoxDecoration(
         color: color.withOpacity(isDark ? 0.16 : 0.08),
         borderRadius: BorderRadius.circular(AppRadius.xl),
@@ -394,11 +398,11 @@ class AmountCard extends StatelessWidget {
                     ],
                   ],
                 ),
-                const SizedBox(height: 10),
+                SizedBox(height: dense ? 6 : 10),
                 Text(
                   amount,
                   style: theme.textTheme.displayMedium?.copyWith(
-                    fontSize: 34,
+                    fontSize: dense ? 28 : 34,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
@@ -561,7 +565,7 @@ class InfoRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 13),
+      padding: const EdgeInsets.symmetric(vertical: 9),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

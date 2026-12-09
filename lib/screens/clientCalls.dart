@@ -300,7 +300,7 @@ class _CallsScreenState extends State<CallsScreen> {
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 100),
       itemCount: visible.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
+      separatorBuilder: (_, __) => const SizedBox(height: 8),
       itemBuilder: (context, index) => _CallTile(
         call: visible[index],
         callsRef: _callsRef,
@@ -479,7 +479,7 @@ class _CallTile extends StatelessWidget {
         ],
       ),
       child: SoftCard(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         onTap: () => Navigator.push(
           context,
           MaterialPageRoute(
@@ -490,8 +490,8 @@ class _CallTile extends StatelessWidget {
           children: [
             // Date column
             Container(
-              width: 56,
-              padding: const EdgeInsets.symmetric(vertical: 10),
+              width: 52,
+              padding: const EdgeInsets.symmetric(vertical: 6),
               decoration: BoxDecoration(
                 color: scheme.primary.withOpacity(isDark ? 0.18 : 0.10),
                 borderRadius: BorderRadius.circular(AppRadius.md),
@@ -514,7 +514,7 @@ class _CallTile extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -526,10 +526,11 @@ class _CallTile extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6),
                   Wrap(
                     spacing: 6,
-                    runSpacing: 6,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       statusPill,
                       if (paid)
@@ -538,7 +539,8 @@ class _CallTile extends StatelessWidget {
                       else
                         StatusPill.warning(loc.statusPending,
                             icon: Icons.schedule_rounded),
-                      if (isFromWhatsapp(call)) WhatsappPill(loc.viaWhatsapp),
+                      if (isFromWhatsapp(call))
+                        WhatsappMark(tooltip: loc.viaWhatsapp),
                     ],
                   ),
                 ],

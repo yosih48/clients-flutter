@@ -446,10 +446,11 @@ class _CallFormState extends State<_CallForm> {
         children: [
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
               children: [
                 // 1. Live total hero
                 AmountCard(
+                  dense: true,
                   label: _paid ? loc.totalPaidLabel : loc.totalToCharge,
                   amount: '${_liveTotal.toStringAsFixed(0)} ₪',
                   color: _paid ? AppColors.success : scheme.primary,
@@ -458,22 +459,24 @@ class _CallFormState extends State<_CallForm> {
                       : Icons.receipt_long_rounded,
                   caption: _breakdown(loc),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 12),
 
-                // 2. Service type picker
-                SectionHeader(loc.serviceType),
+                // 2. Service type picker (no heading: the buttons say it)
                 _ServiceTypePicker(
                   selected: _serviceType,
                   onChanged: (v) => setState(() => _serviceType = v),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 8),
 
                 // 3. Status: one of open / in progress / done, plus paid
-                SectionHeader(loc.status),
                 SizedBox(
                   width: double.infinity,
                   child: SegmentedButton<_CallStatus>(
                     showSelectedIcon: false,
+                    style: const ButtonStyle(
+                      visualDensity: VisualDensity(horizontal: -2, vertical: -3),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
                     segments: [
                       ButtonSegment(
                         value: _CallStatus.open,
@@ -499,7 +502,7 @@ class _CallFormState extends State<_CallForm> {
                     }),
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
                 SoftCard(
                   padding: EdgeInsets.zero,
                   child: _ToggleRow(
@@ -510,7 +513,7 @@ class _CallFormState extends State<_CallForm> {
                     onChanged: (v) => setState(() => _paid = v),
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 12),
 
                 // 4. Description
                 SectionHeader(loc.calldescription),
@@ -520,7 +523,7 @@ class _CallFormState extends State<_CallForm> {
                   child: TextField(
                     controller: _detailsCtrl,
                     maxLines: 5,
-                    minLines: 4,
+                    minLines: 2,
                     textCapitalization: TextCapitalization.sentences,
                     onChanged: (_) => setState(() {
                       if (_descriptionError) _descriptionError = false;
@@ -532,14 +535,14 @@ class _CallFormState extends State<_CallForm> {
                       errorBorder: InputBorder.none,
                       focusedErrorBorder: InputBorder.none,
                       contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 12),
+                          horizontal: 12, vertical: 8),
                       hintText: loc.descriptionHint,
                       errorText:
                           _descriptionError ? loc.descriptionRequired : null,
                     ),
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 12),
 
                 // 5. Work duration (conditional) + extra payment side-by-side
                 Row(
@@ -592,7 +595,7 @@ class _CallFormState extends State<_CallForm> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 12),
 
                 // 6. Parts list with inline add
                 _PartsSection(
@@ -604,7 +607,7 @@ class _CallFormState extends State<_CallForm> {
                   loc: loc,
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 12),
 
                 // 7. Advanced (hardware / licenses) – collapsible
                 _ExpandableSection(
@@ -725,7 +728,7 @@ class _CallFormState extends State<_CallForm> {
 
           // Sticky save bar with live total summary
           Container(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
             decoration: BoxDecoration(
               color: Theme.of(context).scaffoldBackgroundColor,
               border: Border(
@@ -823,7 +826,7 @@ class _ServiceTypePicker extends StatelessWidget {
         return Expanded(
           child: Padding(
             padding: EdgeInsetsDirectional.only(
-                end: type == _serviceTypeKeys.last ? 0 : 10),
+                end: type == _serviceTypeKeys.last ? 0 : 8),
             child: Material(
               color: isSelected ? scheme.primary : scheme.surface,
               shape: RoundedRectangleBorder(
@@ -838,21 +841,25 @@ class _ServiceTypePicker extends StatelessWidget {
                 onTap: () => onChanged(type),
                 child: Padding(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 9),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(serviceTypeIcon(type), color: fg, size: 24),
-                      const SizedBox(height: 8),
-                      Text(
+                      Icon(serviceTypeIcon(type), color: fg, size: 16),
+                      const SizedBox(width: 4),
+                      Flexible(
+                       child: Text(
                         serviceTypeLabel(loc, type),
                         textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: fg,
                           fontWeight: FontWeight.w700,
-                          fontSize: 12.5,
+                          fontSize: 12,
                           height: 1.15,
                         ),
+                       ),
                       ),
                     ],
                   ),
@@ -885,7 +892,7 @@ class _CompactField extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return SoftCard(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -916,7 +923,7 @@ class _CompactField extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           child,
         ],
       ),
@@ -947,7 +954,7 @@ class _PartsSection extends StatelessWidget {
     // Cost-to-me total (what these parts cost YOU, not the client).
     final total = items.fold<double>(0, (a, p) => a + (p.price ?? 0));
     return SoftCard(
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 12, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 10, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -982,7 +989,7 @@ class _PartsSection extends StatelessWidget {
           else ...[
             const SizedBox(height: 6),
             ...items.map((p) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  padding: const EdgeInsets.symmetric(vertical: 2),
                   child: Row(
                     children: [
                       Container(
@@ -1014,9 +1021,9 @@ class _PartsSection extends StatelessWidget {
                     ],
                   ),
                 )),
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
             Divider(height: 1, color: Theme.of(context).dividerColor),
-            const SizedBox(height: 10),
+            const SizedBox(height: 4),
             Row(
               children: [
                 Text('${loc.totalCosts}: ',
@@ -1072,12 +1079,12 @@ class _ExpandableSection extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppRadius.lg),
             onTap: onToggle,
             child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(18, 16, 14, 16),
+              padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 12, 10),
               child: Row(
                 children: [
                   Container(
-                    width: 36,
-                    height: 36,
+                    width: 32,
+                    height: 32,
                     decoration: BoxDecoration(
                       color: scheme.primary.withOpacity(0.12),
                       borderRadius: BorderRadius.circular(10),
@@ -1150,7 +1157,7 @@ class _ToggleRow extends StatelessWidget {
     return InkWell(
       onTap: () => onChanged(!value),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         child: Row(
           children: [
             Container(

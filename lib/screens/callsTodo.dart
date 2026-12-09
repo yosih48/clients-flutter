@@ -166,7 +166,7 @@ class _callsTodoState extends State<callsTodo> {
       body = ListView.separated(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
         itemCount: calls.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 12),
+        separatorBuilder: (_, __) => const SizedBox(height: 8),
         itemBuilder: (context, index) => _TodoTile(call: calls[index]),
       );
     }
@@ -374,7 +374,7 @@ class _TodoTile extends StatelessWidget {
         ],
       ),
       child: SoftCard(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         onTap: () {
           final clientId = call.clientId;
           if (clientId == null) return;
@@ -390,8 +390,8 @@ class _TodoTile extends StatelessWidget {
         },
         child: Row(
           children: [
-            InitialAvatar(name: data['clientName'] ?? '?', size: 48),
-            const SizedBox(width: 14),
+            InitialAvatar(name: data['clientName'] ?? '?', size: 42),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -421,7 +421,7 @@ class _TodoTile extends StatelessWidget {
                       ],
                     ],
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 2),
                   Text(
                     description.isEmpty ? loc.noDescription : description,
                     style: theme.textTheme.bodyMedium?.copyWith(
@@ -432,10 +432,11 @@ class _TodoTile extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   if ((type ?? '').isNotEmpty || isFromWhatsapp(data)) ...[
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 6),
                     Wrap(
                       spacing: 6,
-                      runSpacing: 6,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         if ((type ?? '').isNotEmpty)
                           StatusPill.info(serviceTypeLabel(loc, type),

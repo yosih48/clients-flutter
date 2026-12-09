@@ -200,22 +200,31 @@ class _ClientServiceScreenState extends State<ClientServiceScreen> {
     ];
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (headerParts.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 0, 4, 14),
-              child: Text(
-                headerParts.join(' · '),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w500),
-              ),
+          // Client · date, with the call's status on the same line.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    headerParts.join(' · '),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w500),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                statusPill,
+              ],
             ),
+          ),
 
           AmountCard(
+            dense: true,
             label: loc.paymentAmount,
             amount: '${call['payment'] ?? 0} ₪',
             color: paid ? AppColors.success : AppColors.warning,
@@ -227,7 +236,7 @@ class _ClientServiceScreenState extends State<ClientServiceScreen> {
                 : StatusPill.warning(loc.statusPending,
                     icon: Icons.schedule_rounded),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
 
           // Quick actions
           Row(
@@ -258,39 +267,26 @@ class _ClientServiceScreenState extends State<ClientServiceScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 20),
-
-          // Status chips
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              statusPill,
-              if (partsPaid)
-                StatusPill.success(loc.partsPaidLabel,
-                    icon: Icons.inventory_2_outlined),
-            ],
-          ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 12),
 
           // Description, full width and selectable
           SectionHeader(loc.description),
           SoftCard(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: SelectableText(
               description.isEmpty ? loc.noDescription : description,
               style: theme.textTheme.bodyLarge?.copyWith(
-                height: 1.5,
+                height: 1.35,
                 color: description.isEmpty ? scheme.onSurfaceVariant : null,
               ),
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 12),
 
-          // General info
+          // General + payment details in one card (paid/pending is on the amount card).
           SectionHeader(loc.sectionGeneral),
           SoftCard(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
             child: Column(
               children: [
                 InfoRow(
@@ -298,21 +294,6 @@ class _ClientServiceScreenState extends State<ClientServiceScreen> {
                     value: '${call['type'] ?? '—'}'),
                 divider,
                 InfoRow(label: loc.sumHours, value: hasHours ? hour : '—'),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
-
-          SectionHeader(loc.sectionPayment),
-          SoftCard(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-            child: Column(
-              children: [
-                InfoRow(
-                  label: loc.paymentStatus,
-                  value: paid ? loc.statusPaid : loc.statusPending,
-                  valueColor: paid ? AppColors.success : AppColors.warning,
-                ),
                 if (extraPayment != null && extraPayment != 0) ...[
                   divider,
                   InfoRow(label: loc.extraPayment, value: '$extraPayment ₪'),
@@ -332,10 +313,10 @@ class _ClientServiceScreenState extends State<ClientServiceScreen> {
               officeVersion != null ||
               windowsLicense ||
               officeLicense) ...[
-            const SizedBox(height: 20),
+            const SizedBox(height: 12),
             SectionHeader(loc.sectionAdditional),
             SoftCard(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
               child: Column(
                 children: [
                   if (computerProduct != null) ...[
@@ -362,16 +343,16 @@ class _ClientServiceScreenState extends State<ClientServiceScreen> {
           ],
 
           if (products.isNotEmpty) ...[
-            const SizedBox(height: 20),
+            const SizedBox(height: 12),
             SectionHeader(loc.products),
             SoftCard(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
               child: Column(
                 children: [
                   for (var i = 0; i < products.length; i++) ...[
                     if (i > 0) divider,
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      padding: const EdgeInsets.symmetric(vertical: 9),
                       child: Row(
                         children: [
                           Container(
@@ -402,7 +383,7 @@ class _ClientServiceScreenState extends State<ClientServiceScreen> {
                   if (products.length > 1) ...[
                     Divider(color: theme.dividerColor, height: 1, thickness: 1.5),
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      padding: const EdgeInsets.symmetric(vertical: 9),
                       child: Row(
                         children: [
                           Expanded(
