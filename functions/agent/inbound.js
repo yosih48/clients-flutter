@@ -61,13 +61,13 @@ async function findOrCreateConversation(db, { uid, session, phone, chatId, role,
 }
 
 /** Count this message against the phone's daily cap; true when over it. */
-async function overDailyLimit(db, contactId, now) {
+async function overDailyLimit(db, contactId, now, max) {
   const ref = contactRef(db, `${contactId}_d${israelDayKey(now)}`);
   await ref.set(
     { count: FieldValue.increment(1), expireAt: ts(new Date(now.getTime() + 2 * 24 * 3600 * 1000)) },
     { merge: true },
   );
-  return (((await ref.get()).data() || {}).count || 0) > LIMITS.MAX_MESSAGES_PER_PHONE_PER_DAY;
+  return (((await ref.get()).data() || {}).count || 0) > max;
 }
 
 async function createKick(deps, ctx) {
@@ -221,7 +221,7 @@ async function processInboundDoc(inbound, deps) {
       }
       // No match: clientId stays null and the agent asks for a name (register_client).
     }
-    if (await overDailyLimit(db, contactId, now)) {
+    if (await overDailyLimit(db, contactId, now, config.maxMessagesPerDay)) {
       await repo.markHandled(db, conversationId, (await repo.listUnhandledInbound(db, conversationId)).map((m) => m.id));
       if (await sendOncePerDay(deps, contactId, 'lastDailyLimitDay', to, MESSAGES.DAILY_LIMIT, now)) {
         await notifyOwner(config, deps.sender, `לקוח עבר את מכסת ההודעות היומית (${repo.localPhone(phone)}). כדאי לחזור אליו.`);

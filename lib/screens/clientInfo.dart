@@ -10,6 +10,7 @@ import '../componenets/addClientDialof.dart';
 import '../componenets/alertDialog.dart';
 import '../componenets/launchers.dart';
 import 'actions.dart';
+import 'agentSettings.dart' show callLimitOptions, callLimitLabel;
 import 'clientCalls.dart';
 
 /// Darker orange than [AppColors.warning], readable on white.
@@ -141,13 +142,55 @@ class _ClientInfoState extends State<clientInfo> {
                   title: loc.clientNotFound,
                   subtitle: '',
                 )
-              : _buildBody(context, user),
+              : _buildBody(context, user,
+                  callLimit: snap?.data()?['agentMaxCallsPerDay'] as int?),
         );
       },
     );
   }
 
-  Widget _buildBody(BuildContext context, Todo user) {
+  /// The client's own daily limit for calls via WhatsApp; null = business default.
+  Future<void> _pickCallLimit(int? current) async {
+    final loc = AppLocalizations.of(context)!;
+    const useDefault = -1;
+    final picked = await showModalBottomSheet<int>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Text(loc.clientCallLimit,
+                  style: Theme.of(ctx).textTheme.titleMedium),
+            ),
+            for (final n in [useDefault, ...callLimitOptions])
+              RadioListTile<int>(
+                value: n,
+                groupValue: current ?? useDefault,
+                title: Text(n == useDefault
+                    ? loc.clientCallLimitDefault
+                    : callLimitLabel(loc, n)),
+                onChanged: (v) => Navigator.pop(ctx, v),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked == null || picked == (current ?? useDefault)) return;
+    try {
+      await _clientRef.update({
+        'agentMaxCallsPerDay':
+            picked == useDefault ? FieldValue.delete() : picked,
+      });
+    } catch (e) {
+      debugPrint('save call limit failed: $e');
+      showToast(loc.agentSaveFailed);
+    }
+  }
+
+  Widget _buildBody(BuildContext context, Todo user, {int? callLimit}) {
     final loc = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
@@ -264,6 +307,23 @@ class _ClientInfoState extends State<clientInfo> {
                   isLast: true,
                 ),
               ],
+            ),
+          ),
+
+          const SizedBox(height: 12),
+          SoftCard(
+            padding: EdgeInsets.zero,
+            child: ListTile(
+              leading: const Icon(Icons.confirmation_number_outlined,
+                  color: whatsappGreen),
+              title: Text(loc.clientCallLimit),
+              subtitle: Text(callLimit == null
+                  ? loc.clientCallLimitDefault
+                  : callLimitLabel(loc, callLimit)),
+              trailing: Icon(Directionality.of(context) == TextDirection.rtl
+                  ? Icons.chevron_left_rounded
+                  : Icons.chevron_right_rounded),
+              onTap: () => _pickCallLimit(callLimit),
             ),
           ),
 

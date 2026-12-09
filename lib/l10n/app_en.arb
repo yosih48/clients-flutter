@@ -353,5 +353,12 @@
   "agentNotifyNewCallsHint": "Customer requests to call them back are always sent",
   "agentInstructionsSection": "Instructions for the agent",
   "agentExtraInstructions": "Extra instructions",
-  "agentExtraInstructionsHint": "For example: for a laptop repair, ask whether there is a warranty."
+  "agentExtraInstructionsHint": "For example: for a laptop repair, ask whether there is a warranty.",
+  "agentLimitsSection": "Customer limits",
+  "agentMaxCalls": "Calls per day via WhatsApp",
+  "agentMaxMessages": "Messages per day from one number",
+  "agentLimitsHint": "Default for all customers. You can set a different call limit for a client on the client details screen.",
+  "agentNoCalls": "No calls",
+  "clientCallLimit": "WhatsApp calls per day",
+  "clientCallLimitDefault": "Default (from agent settings)"
 }

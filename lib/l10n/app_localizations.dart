@@ -2005,6 +2005,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'For example: for a laptop repair, ask whether there is a warranty.'**
   String get agentExtraInstructionsHint;
+
+  /// No description provided for @agentLimitsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer limits'**
+  String get agentLimitsSection;
+
+  /// No description provided for @agentMaxCalls.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls per day via WhatsApp'**
+  String get agentMaxCalls;
+
+  /// No description provided for @agentMaxMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages per day from one number'**
+  String get agentMaxMessages;
+
+  /// No description provided for @agentLimitsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Default for all customers. You can set a different call limit for a client on the client details screen.'**
+  String get agentLimitsHint;
+
+  /// No description provided for @agentNoCalls.
+  ///
+  /// In en, this message translates to:
+  /// **'No calls'**
+  String get agentNoCalls;
+
+  /// No description provided for @clientCallLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp calls per day'**
+  String get clientCallLimit;
+
+  /// No description provided for @clientCallLimitDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default (from agent settings)'**
+  String get clientCallLimitDefault;
 }
 
 class _AppLocalizationsDelegate

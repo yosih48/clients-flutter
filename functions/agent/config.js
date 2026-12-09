@@ -1,7 +1,18 @@
 'use strict';
 
 const { normalizePhone } = require('./phone');
-const { DEFAULTS } = require('./constants');
+const { DEFAULTS, LIMITS } = require('./constants');
+
+// Bounds for the daily limits the owner can set (calls: 0 = none via WhatsApp).
+const CALLS_PER_DAY_MAX = 50;
+const MESSAGES_PER_DAY_MIN = 10;
+const MESSAGES_PER_DAY_MAX = 500;
+
+/** Daily WhatsApp call limit for one client: their own if set, else the business default. */
+function callLimitFor(config, client) {
+  const own = client && client.agentMaxCallsPerDay;
+  return Number.isInteger(own) && own >= 0 && own <= CALLS_PER_DAY_MAX ? own : config.maxCallsPerDay;
+}
 
 /**
  * Agent configuration, one doc per WAHA session: wahaSessions/{session}
@@ -46,6 +57,8 @@ function shape(session, d) {
     summaryDays: days && days.length > 0 ? days : DEFAULTS.SUMMARY_DAYS,
     stuckDays: intIn(d.stuckDays, 1, 60, DEFAULTS.STUCK_DAYS),
     notifyNewCalls: d.notifyNewCalls !== false,
+    maxCallsPerDay: intIn(d.maxCallsPerDay, 0, CALLS_PER_DAY_MAX, LIMITS.MAX_CALLS_PER_PHONE_PER_DAY),
+    maxMessagesPerDay: intIn(d.maxMessagesPerDay, MESSAGES_PER_DAY_MIN, MESSAGES_PER_DAY_MAX, LIMITS.MAX_MESSAGES_PER_PHONE_PER_DAY),
     extraInstructions: typeof d.extraInstructions === 'string' ? d.extraInstructions.trim().slice(0, EXTRA_MAX) : '',
     lastSummaryDay: typeof d.lastSummaryDay === 'string' ? d.lastSummaryDay : null,
   };
@@ -80,4 +93,4 @@ function isOwnerPhone(config, phone) {
   return !!config && !!phone && config.ownerPhones.includes(phone);
 }
 
-module.exports = { EXTRA_MAX, COLLECTION, getSessionConfig, getConfigForUid, listConfigs, agentActive, isOwnerPhone, shape };
+module.exports = { CALLS_PER_DAY_MAX, MESSAGES_PER_DAY_MIN, MESSAGES_PER_DAY_MAX, callLimitFor, EXTRA_MAX, COLLECTION, getSessionConfig, getConfigForUid, listConfigs, agentActive, isOwnerPhone, shape };

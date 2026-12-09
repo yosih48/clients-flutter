@@ -93,6 +93,11 @@ test('unknown number: agent registers the client, then can open a call in the sa
   const found = await clients().where('phoneNormalized', '==', NEW_PHONE).get();
   assert.equal(found.size, 1);
   assert.equal(found.docs[0].data().name, 'רותי לוי');
+  // The owner hears about the new client (WhatsApp + push), then about the call.
+  assert.ok(sender.sent.some((s) => s.to === OWNER && s.text === 'לקוח חדש נרשם בוואטסאפ: רותי לוי (0509999999)'));
+  assert.deepEqual(pushes.map((p) => p.data.type), ['new_client', 'new_call']);
+  assert.equal(pushes[0].title, 'לקוח חדש מוואטסאפ');
+  assert.deepEqual(pushes[0].data, { type: 'new_client', clientId: found.docs[0].id });
   assert.equal(found.docs[0].data().phone, '0509999999');
   const calls = await found.docs[0].ref.collection('calls').get();
   assert.equal(calls.size, 1);
@@ -239,4 +244,26 @@ test('a message that lands while a reply is being written is answered next, not 
   const replies = sender.sent.filter((s) => s.to === `${KNOWN}@c.us`).map((s) => s.text);
   assert.deepEqual(replies, ['מה צריך?', 'אפשר, אפתח קריאה להחלפת מסך.']);
   assert.ok(!replies.includes(MESSAGES.FALLBACK));
+});
+
+test('daily call limit: business default, a client\'s own limit, and 0 = none via WhatsApp', async () => {
+  const open = () => scriptedLlm([{ calls: [{ name: 'create_service_call', args: { details: 'תקלה' } }] }, { text: 'ok' }]);
+  const lastResult = (llm) => llm.seen[1].contents.at(-1).parts[0].functionResponse.response;
+  await db.collection('wahaSessions').doc(SESSION).update({ maxCallsPerDay: 1 });
+  let llm = open();
+  await processInboundDoc(inbound(KNOWN, 'קריאה 1'), deps(llm));
+  assert.equal(lastResult(llm).ok, true);
+  llm = open();
+  await processInboundDoc(inbound(KNOWN, 'קריאה 2'), deps(llm));
+  assert.equal(lastResult(llm).error, 'limit_daily');
+  // The client's own limit wins over the business default.
+  await clients().doc('c1').update({ agentMaxCallsPerDay: 3 });
+  llm = open();
+  await processInboundDoc(inbound(KNOWN, 'קריאה 3'), deps(llm));
+  assert.equal(lastResult(llm).ok, true);
+  await clients().doc('c1').update({ agentMaxCallsPerDay: 0 });
+  llm = open();
+  await processInboundDoc(inbound(KNOWN, 'קריאה 4'), deps(llm));
+  assert.equal(lastResult(llm).error, 'not_allowed');
+  assert.equal((await clients().doc('c1').collection('calls').get()).size, 2);
 });

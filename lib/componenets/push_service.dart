@@ -9,9 +9,10 @@ import 'package:flutter/material.dart';
 
 import '../objects/clients.dart';
 import '../screens/clientCalls.dart';
+import '../screens/clientInfo.dart';
 import 'alertDialog.dart';
 
-/// Push notifications for new calls that customers open from WhatsApp.
+/// Push notifications for new calls and new clients that come from WhatsApp.
 ///
 /// The server sends them only for WhatsApp calls (calls opened in the app send
 /// nothing). This registers the device's token for the signed-in owner, shows
@@ -93,7 +94,12 @@ class PushService {
   static Future<void> _openFromPush(RemoteMessage m) async {
     final clientId = m.data['clientId'];
     final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (m.data['type'] != 'new_call' || clientId == null || uid == null) return;
+    final type = m.data['type'];
+    if ((type != 'new_call' && type != 'new_client') ||
+        clientId == null ||
+        uid == null) {
+      return;
+    }
     try {
       final doc = await FirebaseFirestore.instance
           .collection('users')
@@ -112,9 +118,12 @@ class PushService {
         completed: false,
         source: data['source'] as String?,
       );
-      navigatorKey.currentState?.push(
-        MaterialPageRoute(builder: (_) => CallsScreen(clientId: client)),
-      );
+      // A new call opens the client's calls; a new client, their details.
+      navigatorKey.currentState?.push(MaterialPageRoute(
+        builder: (_) => type == 'new_client'
+            ? clientInfo(user: client)
+            : CallsScreen(clientId: client),
+      ));
     } catch (e) {
       debugPrint('open from push failed: $e');
     }

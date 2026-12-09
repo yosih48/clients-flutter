@@ -1076,4 +1076,26 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get agentExtraInstructionsHint =>
       'למשל: בתיקון מחשב נייד, שאל אם יש אחריות.';
+
+  @override
+  String get agentLimitsSection => 'הגבלות ללקוח';
+
+  @override
+  String get agentMaxCalls => 'קריאות ביום דרך וואטסאפ';
+
+  @override
+  String get agentMaxMessages => 'הודעות ביום מאותו מספר';
+
+  @override
+  String get agentLimitsHint =>
+      'ברירת המחדל לכל הלקוחות. אפשר לקבוע הגבלת קריאות אחרת ללקוח מסוים במסך פרטי הלקוח.';
+
+  @override
+  String get agentNoCalls => 'ללא קריאות';
+
+  @override
+  String get clientCallLimit => 'הגבלת קריאות בוואטסאפ ליום';
+
+  @override
+  String get clientCallLimitDefault => 'ברירת מחדל (מהגדרות הסוכן)';
 }

@@ -5,6 +5,7 @@ const repo = require('./repo');
 const push = require('./push');
 const analytics = require('./analytics');
 const { LIMITS, SERVICE_TYPES, DEFAULT_SERVICE_TYPE } = require('./constants');
+const { callLimitFor } = require('./config');
 const { israelDayStartMs } = require('./hours');
 const { short, daysOpen, ageLabel, statusLabel, callNumberOf } = require('./format');
 
@@ -124,7 +125,7 @@ async function ownerNotify(ctx, deps, text) {
 
 // ---------- customer tools ----------
 
-async function registerClient(args, ctx) {
+async function registerClient(args, ctx, deps) {
   if (ctx.clientId) return { error: 'already_registered', message: 'הלקוח כבר רשום.' };
   const name = cleanText(isPlainObject(args) ? args.name : '', 60);
   if (name.length < 2) return invalid('חסר שם.');
@@ -133,6 +134,16 @@ async function registerClient(args, ctx) {
   const clientId = existing.length > 0 ? existing[0].id : await repo.createClient(ctx.db, ctx.uid, { name, phone: ctx.phone });
   await convRef(ctx).update({ clientId });
   ctx.clientId = clientId;
+  if (existing.length === 0) {
+    // A new client from WhatsApp: tell the owner (WhatsApp message + app push).
+    const phone = repo.localPhone(ctx.phone);
+    await ownerNotify(ctx, deps, `לקוח חדש נרשם בוואטסאפ: ${name} (${phone})`);
+    await (deps.push || push.sendPush)(ctx.db, ctx.uid, {
+      title: 'לקוח חדש מוואטסאפ',
+      body: `${name} · ${phone}`,
+      data: { type: 'new_client', clientId },
+    });
+  }
   return { ok: true, registered: existing.length === 0 };
 }
 
@@ -147,8 +158,13 @@ async function createServiceCall(args, ctx, deps) {
   if (!client) return { error: 'client_not_found' };
 
   // Limit enforced here, not by the prompt (tool calls run one at a time).
+  // The limit can be per client (set in the app); 0 = no calls via WhatsApp.
+  const limit = callLimitFor(ctx.config, client);
+  if (limit === 0) {
+    return { error: 'not_allowed', message: 'אי אפשר לפתוח כאן קריאה. בעל העסק יחזור אליך.' };
+  }
   const today = await repo.countClientCallsSince(ctx.db, ctx.uid, ctx.clientId, israelDayStartMs(ctx.now));
-  if (today >= LIMITS.MAX_CALLS_PER_PHONE_PER_DAY) {
+  if (today >= limit) {
     return { error: 'limit_daily', message: 'הגעת למספר הקריאות המקסימלי להיום.' };
   }
 
@@ -252,7 +268,7 @@ async function executeTool(name, args, ctx, deps) {
   if (!allowed) return { error: 'tool_not_available' };
   switch (name) {
     case 'register_client':
-      return registerClient(args, ctx);
+      return registerClient(args, ctx, deps);
     case 'create_service_call':
       return createServiceCall(args, ctx, deps);
     case 'get_my_open_calls':

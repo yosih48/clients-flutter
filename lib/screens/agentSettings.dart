@@ -20,6 +20,9 @@ class AgentSettingsPage extends StatefulWidget {
 /// Stored as the Hebrew word: it goes into the customer's payment message.
 const _paymentLabels = ['ביט', 'פייבוקס'];
 const _stuckDayOptions = [1, 2, 3, 4, 5, 7, 10, 14];
+/// Calls a customer may open via WhatsApp per day (0 = none).
+const callLimitOptions = [0, 1, 2, 3, 4, 5, 7, 10, 15, 20, 30, 50];
+const _messageLimitOptions = [20, 30, 40, 60, 80, 100, 150, 200, 300, 500];
 
 class _AgentSettingsPageState extends State<AgentSettingsPage> {
   final _functions = FirebaseFunctions.instanceFor(region: 'us-central1');
@@ -38,6 +41,8 @@ class _AgentSettingsPageState extends State<AgentSettingsPage> {
   String _paymentLabel = _paymentLabels.first;
   int _summaryHour = 8;
   int _stuckDays = 3;
+  int _maxCalls = 5;
+  int _maxMessages = 60;
   String? _phoneError;
   String? _linkError;
 
@@ -72,6 +77,10 @@ class _AgentSettingsPageState extends State<AgentSettingsPage> {
     _summaryHour = hour is int && hour >= 0 && hour <= 23 ? hour : 8;
     final days = d['stuckDays'];
     _stuckDays = days is int && days > 0 ? days : 3;
+    final calls = d['maxCallsPerDay'];
+    _maxCalls = calls is int && calls >= 0 ? calls : 5;
+    final msgs = d['maxMessagesPerDay'];
+    _maxMessages = msgs is int && msgs > 0 ? msgs : 60;
   }
 
   Future<void> _load() async {
@@ -115,6 +124,8 @@ class _AgentSettingsPageState extends State<AgentSettingsPage> {
         'summaryHour': _summaryHour,
         'stuckDays': _stuckDays,
         'notifyNewCalls': _notifyNewCalls,
+        'maxCallsPerDay': _maxCalls,
+        'maxMessagesPerDay': _maxMessages,
         'extraInstructions': _extraCtrl.text.trim(),
       });
       _apply(Map<String, dynamic>.from(res.data as Map));
@@ -310,6 +321,47 @@ class _AgentSettingsPageState extends State<AgentSettingsPage> {
           ),
         ),
         const SizedBox(height: 24),
+        SectionHeader(loc.agentLimitsSection),
+        SoftCard(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              DropdownButtonFormField<int>(
+                value: _maxCalls,
+                decoration: InputDecoration(
+                  labelText: loc.agentMaxCalls,
+                  prefixIcon: const Icon(Icons.confirmation_number_outlined),
+                ),
+                items: [
+                  for (final n in {...callLimitOptions, _maxCalls}.toList()
+                    ..sort())
+                    DropdownMenuItem(
+                        value: n, child: Text(callLimitLabel(loc, n))),
+                ],
+                onChanged: (v) => setState(() => _maxCalls = v ?? 5),
+              ),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<int>(
+                value: _maxMessages,
+                decoration: InputDecoration(
+                  labelText: loc.agentMaxMessages,
+                  prefixIcon: const Icon(Icons.chat_bubble_outline_rounded),
+                ),
+                items: [
+                  for (final n in {..._messageLimitOptions, _maxMessages}
+                      .toList()
+                    ..sort())
+                    DropdownMenuItem(value: n, child: Text('$n')),
+                ],
+                onChanged: (v) => setState(() => _maxMessages = v ?? 60),
+              ),
+              const SizedBox(height: 8),
+              Text(loc.agentLimitsHint, style: hint),
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
         SectionHeader(loc.agentInstructionsSection),
         SoftCard(
           padding: const EdgeInsets.all(16),
@@ -342,3 +394,7 @@ class _AgentSettingsPageState extends State<AgentSettingsPage> {
     );
   }
 }
+
+/// "No calls" for 0, else the number.
+String callLimitLabel(AppLocalizations loc, int n) =>
+    n == 0 ? loc.agentNoCalls : '$n';

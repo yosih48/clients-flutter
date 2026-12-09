@@ -25,6 +25,8 @@ test('owner reads own settings; others see not connected', async () => {
   assert.equal(mine.ownerPhone, '0521111111');
   assert.equal(mine.paymentLabel, 'ביט');
   assert.equal(mine.summaryHour, 8);
+  assert.equal(mine.maxCallsPerDay, 5);
+  assert.equal(mine.maxMessagesPerDay, 60);
   assert.deepEqual(await getAgentSettingsFor(db, OTHER), { connected: false });
 });
 
@@ -41,6 +43,11 @@ test('update writes only allowed fields of the own config', async () => {
   assert.equal(more.notifyNewCalls, false);
   assert.equal(more.extraInstructions, 'שאל אם יש אחריות');
   await assert.rejects(updateAgentSettingsFor(db, UID, { extraInstructions: 'x'.repeat(501) }), /invalid_extraInstructions/);
+  const lim = await updateAgentSettingsFor(db, UID, { maxCallsPerDay: 2, maxMessagesPerDay: 30 });
+  assert.equal(lim.maxCallsPerDay, 2);
+  assert.equal(lim.maxMessagesPerDay, 30);
+  await assert.rejects(updateAgentSettingsFor(db, UID, { maxCallsPerDay: 51 }), /invalid_maxCallsPerDay/);
+  await assert.rejects(updateAgentSettingsFor(db, UID, { maxMessagesPerDay: 5 }), /invalid_maxMessagesPerDay/);
 });
 
 test('update rejects bad input and unconnected users', async () => {

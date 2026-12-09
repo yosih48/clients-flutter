@@ -352,5 +352,12 @@
   "agentNotifyNewCallsHint": "בקשות של לקוחות שתחזור אליהם נשלחות תמיד",
   "agentInstructionsSection": "הנחיות לסוכן",
   "agentExtraInstructions": "הנחיות נוספות",
-  "agentExtraInstructionsHint": "למשל: בתיקון מחשב נייד, שאל אם יש אחריות."
+  "agentExtraInstructionsHint": "למשל: בתיקון מחשב נייד, שאל אם יש אחריות.",
+  "agentLimitsSection": "הגבלות ללקוח",
+  "agentMaxCalls": "קריאות ביום דרך וואטסאפ",
+  "agentMaxMessages": "הודעות ביום מאותו מספר",
+  "agentLimitsHint": "ברירת המחדל לכל הלקוחות. אפשר לקבוע הגבלת קריאות אחרת ללקוח מסוים במסך פרטי הלקוח.",
+  "agentNoCalls": "ללא קריאות",
+  "clientCallLimit": "הגבלת קריאות בוואטסאפ ליום",
+  "clientCallLimitDefault": "ברירת מחדל (מהגדרות הסוכן)"
 }

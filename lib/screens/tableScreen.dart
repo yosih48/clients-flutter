@@ -250,41 +250,45 @@ class _DataTableExampleState extends State<DataTableExample> {
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: StatTile(
-                            label: loc.statusPaid,
-                            value: _money(_paidTotal),
-                            icon: Icons.check_circle_rounded,
-                            color: AppColors.success,
+                    // Same height for all three, even when only one has a footnote.
+                    child: IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: StatTile(
+                              label: loc.statusPaid,
+                              value: _money(_paidTotal),
+                              icon: Icons.check_circle_rounded,
+                              color: AppColors.success,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: StatTile(
-                            label: loc.totalToCharge,
-                            value: _money(_outstandingTotal),
-                            icon: Icons.schedule_rounded,
-                            color: AppColors.warning,
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: StatTile(
+                              label: loc.totalToCharge,
+                              value: _money(_outstandingTotal),
+                              icon: Icons.schedule_rounded,
+                              color: AppColors.warning,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: StatTile(
-                            label: loc.net,
-                            value: _money(_netProfitTotal),
-                            icon: Icons.trending_up_rounded,
-                            color: Theme.of(context).colorScheme.primary,
-                            footnote: _netTrend == null
-                                ? null
-                                : '${_netTrend! >= 0 ? '▲' : '▼'} ${_netTrend!.abs().toStringAsFixed(0)}%',
-                            footnoteColor: (_netTrend ?? 0) >= 0
-                                ? AppColors.success
-                                : AppColors.danger,
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: StatTile(
+                              label: loc.net,
+                              value: _money(_netProfitTotal),
+                              icon: Icons.trending_up_rounded,
+                              color: Theme.of(context).colorScheme.primary,
+                              footnote: _netTrend == null
+                                  ? null
+                                  : '${_netTrend! >= 0 ? '▲' : '▼'} ${_netTrend!.abs().toStringAsFixed(0)}%',
+                              footnoteColor: (_netTrend ?? 0) >= 0
+                                  ? AppColors.success
+                                  : AppColors.danger,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),

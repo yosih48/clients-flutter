@@ -2,7 +2,7 @@
 
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
 const { getFirestore } = require('firebase-admin/firestore');
-const { COLLECTION, EXTRA_MAX, shape } = require('./config');
+const { COLLECTION, EXTRA_MAX, CALLS_PER_DAY_MAX, MESSAGES_PER_DAY_MIN, MESSAGES_PER_DAY_MAX, shape } = require('./config');
 const { normalizePhone } = require('./phone');
 const repo = require('./repo');
 
@@ -30,6 +30,8 @@ function view(doc) {
     summaryHour: c.summaryHour,
     stuckDays: c.stuckDays,
     notifyNewCalls: c.notifyNewCalls,
+    maxCallsPerDay: c.maxCallsPerDay,
+    maxMessagesPerDay: c.maxMessagesPerDay,
     extraInstructions: c.extraInstructions,
   };
 }
@@ -79,6 +81,15 @@ function validateUpdate(data) {
   if ('notifyNewCalls' in data) {
     if (typeof data.notifyNewCalls !== 'boolean') bad('notifyNewCalls');
     out.notifyNewCalls = data.notifyNewCalls;
+  }
+  if ('maxCallsPerDay' in data) {
+    if (!Number.isInteger(data.maxCallsPerDay) || data.maxCallsPerDay < 0 || data.maxCallsPerDay > CALLS_PER_DAY_MAX) bad('maxCallsPerDay');
+    out.maxCallsPerDay = data.maxCallsPerDay;
+  }
+  if ('maxMessagesPerDay' in data) {
+    const v = data.maxMessagesPerDay;
+    if (!Number.isInteger(v) || v < MESSAGES_PER_DAY_MIN || v > MESSAGES_PER_DAY_MAX) bad('maxMessagesPerDay');
+    out.maxMessagesPerDay = v;
   }
   if ('extraInstructions' in data) {
     if (typeof data.extraInstructions !== 'string' || data.extraInstructions.length > EXTRA_MAX) bad('extraInstructions');

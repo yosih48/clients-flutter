@@ -1075,4 +1075,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get agentExtraInstructionsHint =>
       'For example: for a laptop repair, ask whether there is a warranty.';
+
+  @override
+  String get agentLimitsSection => 'Customer limits';
+
+  @override
+  String get agentMaxCalls => 'Calls per day via WhatsApp';
+
+  @override
+  String get agentMaxMessages => 'Messages per day from one number';
+
+  @override
+  String get agentLimitsHint =>
+      'Default for all customers. You can set a different call limit for a client on the client details screen.';
+
+  @override
+  String get agentNoCalls => 'No calls';
+
+  @override
+  String get clientCallLimit => 'WhatsApp calls per day';
+
+  @override
+  String get clientCallLimitDefault => 'Default (from agent settings)';
 }
