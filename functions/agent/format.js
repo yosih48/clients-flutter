@@ -40,11 +40,19 @@ function customerCallLabel(call) {
   return n ? `קריאה מספר ${n}` : 'הקריאה שלך';
 }
 
-/** Customer status-update text; `done` adds the payment request when unpaid. */
+/**
+ * Customer status-update text; `done` adds the payment request when unpaid,
+ * or the payment confirmation when already paid.
+ */
 function proactiveText(event, call, config) {
   const label = customerCallLabel(call);
   if (event === 'in_progress') return MESSAGES.PROACTIVE_IN_PROGRESS.replace('{call}', label);
+  if (event === 'paid') {
+    const paidAmount = formatAmount(call.payment);
+    return MESSAGES.PROACTIVE_PAID.replace('{amount}', paidAmount ? ` של ${paidAmount} ₪` : '').replace('{call}', label);
+  }
   const lines = [MESSAGES.PROACTIVE_DONE.replace('{call}', label)];
+  if (call.paid === true) lines.push(MESSAGES.PAID_WITH_DONE);
   const amount = call.paid === true ? null : formatAmount(call.payment);
   if (amount) {
     lines.push(

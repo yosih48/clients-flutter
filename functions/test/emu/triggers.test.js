@@ -61,7 +61,26 @@ test('in progress is sent; nothing for people who never wrote, opted out, or age
   await db.collection('whatsappContacts').doc(`${UID}_${PHONE}`).update({ optOut: false });
   assert.equal((await update({ inProgress: false }, { inProgress: true, call: 'x' })).delivered, true);
   assert.match(sender.sent[0].text, /בטיפול/);
-  assert.equal(await update({ inProgress: true }, { inProgress: true, paid: true }), null);
+  assert.equal(await update({ inProgress: true }, { inProgress: true }), null);
+});
+
+test('paid: the client gets a payment confirmation, once', async () => {
+  await wrote();
+  const r = await update({ done: true, paid: false }, { done: true, paid: true, call: 'מדפסת', payment: 250 });
+  assert.deepEqual(r, { event: 'paid', delivered: true });
+  assert.equal(sender.sent.length, 1);
+  assert.equal(sender.sent[0].text, 'אישור: התקבל תשלום של 250 ₪ עבור קריאה מספר 101. תודה!');
+  // Unmarked and marked again: no second confirmation.
+  assert.equal((await update({ done: true, paid: false }, { done: true, paid: true, payment: 250 })).reason, 'already_sent');
+  assert.equal(sender.sent.length, 1);
+});
+
+test('closed and paid together: one message, no later payment confirmation', async () => {
+  await wrote();
+  assert.equal((await update({ done: false, paid: false }, { done: true, paid: true, call: 'מדפסת', payment: 250 })).delivered, true);
+  assert.equal(sender.sent[0].text, 'עדכון: קריאה מספר 101 טופלה ונסגרה. תודה!\nהתשלום התקבל, תודה.');
+  assert.equal((await update({ done: true, paid: false }, { done: true, paid: true, payment: 250 })).reason, 'already_sent');
+  assert.equal(sender.sent.length, 1);
 });
 
 test('client phone normalization trigger handler', async () => {

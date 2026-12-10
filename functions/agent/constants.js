@@ -47,6 +47,9 @@ const MESSAGES = Object.freeze({
   // {call} = 'קריאה מספר 101' (or 'הקריאה שלך' for a call without a number).
   PROACTIVE_IN_PROGRESS: 'עדכון: {call} בטיפול עכשיו.',
   PROACTIVE_DONE: 'עדכון: {call} טופלה ונסגרה. תודה!',
+  // {amount} = ' של 250 ₪' or '' when the call has no amount.
+  PROACTIVE_PAID: 'אישור: התקבל תשלום{amount} עבור {call}. תודה!',
+  PAID_WITH_DONE: 'התשלום התקבל, תודה.',
   // {amount}, {label}, {link}
   PAYMENT_WITH_LINK: 'לתשלום {amount} ₪ ב{label}: {link}',
   PAYMENT_NO_LINK: 'סכום לתשלום: {amount} ₪',

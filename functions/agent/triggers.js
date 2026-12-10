@@ -9,17 +9,22 @@ const { getConfigForUid, agentActive } = require('./config');
 const { getSender, WAHA_API_KEY } = require('./channels');
 const { proactiveText } = require('./format');
 
-/** 'in_progress' | 'done' | null for a call update. */
+/**
+ * 'done' | 'paid' | 'in_progress' | null for a call update. One message per
+ * update: closing and marking paid together sends the closing message, which
+ * then thanks for the payment instead of asking for it.
+ */
 function decideCallEvent(before, after) {
   if (!before || !after) return null;
   if (before.done !== true && after.done === true) return 'done';
+  if (before.paid !== true && after.paid === true) return 'paid';
   if (before.inProgress !== true && after.inProgress === true && after.done !== true) return 'in_progress';
   return null;
 }
 
 /**
  * Tell the client that their call moved to "בעבודה" / "בוצע" (with a payment
- * request when unpaid). Only to people who already wrote to the business
+ * request when unpaid), or that their payment was received. Only to people who already wrote to the business
  * number (anti-ban: no cold messages), never after opt-out, never while the
  * agent is switched off. Each event is sent at most once per call.
  * deps = {now, getSender}
@@ -48,6 +53,8 @@ async function handleCallUpdated(db, { uid, clientId, callId, before, after }, d
   if (!(await repo.claimOnce(db, `${uid}_${callId}_${event}`, now))) {
     return { event, delivered: false, reason: 'already_sent' };
   }
+  // The closing message already confirmed the payment: no second message later.
+  if (event === 'done' && after.paid === true) await repo.claimOnce(db, `${uid}_${callId}_paid`, now);
 
   // Calls opened in the app may not have a number yet.
   const callNumber = Number.isInteger(after.callNumber)

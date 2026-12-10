@@ -16,7 +16,10 @@ test('decideCallEvent', () => {
   assert.equal(decideCallEvent({ inProgress: true, done: false }, { inProgress: false, done: true }), 'done');
   assert.equal(decideCallEvent({ done: false }, { done: true, inProgress: true }), 'done');
   assert.equal(decideCallEvent({ inProgress: true }, { inProgress: true }), null);
-  assert.equal(decideCallEvent({ done: true }, { done: true, paid: true }), null);
+  assert.equal(decideCallEvent({ done: true }, { done: true, paid: true }), 'paid');
+  assert.equal(decideCallEvent({ done: false, paid: false }, { done: true, paid: true }), 'done');
+  assert.equal(decideCallEvent({ paid: true }, { paid: true }), null);
+  assert.equal(decideCallEvent({ paid: true }, { paid: false }), null);
   assert.equal(decideCallEvent({ done: true, inProgress: false }, { done: true, inProgress: true }), null);
   assert.equal(decideCallEvent(undefined, { done: true }), null);
 });
@@ -29,9 +32,15 @@ test('done text carries amount and link when unpaid', () => {
 });
 
 test('done text: no payment line when paid or zero; amount only without link', () => {
-  assert.doesNotMatch(proactiveText('done', { call: 'x', payment: 350, paid: true }, config), /תשלום/);
+  assert.doesNotMatch(proactiveText('done', { call: 'x', payment: 350, paid: true }, config), /לתשלום/);
   assert.doesNotMatch(proactiveText('done', { call: 'x', payment: 0 }, config), /תשלום/);
   assert.match(proactiveText('done', { call: 'x', payment: 99.5 }, { paymentLink: '' }), /סכום לתשלום: 99\.50 ₪/);
+});
+
+test('paid text, and done text when already paid', () => {
+  assert.equal(proactiveText('paid', { call: 'x', callNumber: 101, payment: 250 }, config), 'אישור: התקבל תשלום של 250 ₪ עבור קריאה מספר 101. תודה!');
+  assert.equal(proactiveText('paid', { call: 'x' }, config), 'אישור: התקבל תשלום עבור הקריאה שלך. תודה!');
+  assert.equal(proactiveText('done', { call: 'x', callNumber: 101, payment: 250, paid: true }, config), 'עדכון: קריאה מספר 101 טופלה ונסגרה. תודה!\nהתשלום התקבל, תודה.');
 });
 
 test('in-progress text', () => {

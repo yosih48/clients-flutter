@@ -6,7 +6,7 @@
  * wahaWebhook                    HTTPS endpoint for WAHA webhooks (HMAC-signed)
  * processInbound                 runs the agent for each stored inbound message
  * onCallCreatedAssignNumber      sequential call numbers from 101 (all calls)
- * onCallUpdatedNotifyClient      "בעבודה" / "בוצע" (+ payment link) to the client
+ * onCallUpdatedNotifyClient      "בעבודה" / "בוצע" (+ payment link) / payment received, to the client
  * onClientWrittenNormalizePhone  keeps phoneNormalized for lookup by phone
  * agentReminders                 hourly: morning summary + stuck-call alerts to the owner
  * getAgentSettings / updateAgentSettings  the app's agent-settings screen (owner only)
